@@ -550,7 +550,7 @@ pub async fn get_cities_paginated(
 ) -> Result<(Vec<String>, i64), Error> {
     let offset = (page - 1) * limit;
 
-    let base_condition = r#" "isSwiss" = TRUE "#;
+    let base_condition = r#" "countryCode" = 'CH' "#;
 
     let mut query_builder: QueryBuilder<sqlx::Postgres> =
         QueryBuilder::new(r#"SELECT "canonicalName" FROM "CanonicalCity" WHERE "#);

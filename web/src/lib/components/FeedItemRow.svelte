@@ -32,7 +32,7 @@
                       class:font-semibold={segment.style === 'brand' || segment.style === 'user'}
                 >
                     {#if segment.url}
-                        <a href={segment.url} 
+                        <a href="https://digitec.ch{segment.url}" 
                            target="_blank" 
                            rel="noopener noreferrer" 
                            class:link-primary={segment.style === 'link' || segment.style === 'brand'} 

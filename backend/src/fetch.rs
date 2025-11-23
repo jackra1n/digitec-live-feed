@@ -1,6 +1,6 @@
 use crate::models::api_input::{ApiFeedItem, GraphQLResponse};
 use reqwest::header::{
-    HeaderMap, ACCEPT, ACCEPT_ENCODING, ACCEPT_LANGUAGE, CONTENT_TYPE, ORIGIN, REFERER,
+    HeaderMap, ACCEPT, CONTENT_TYPE,
 };
 use reqwest::Error;
 use serde::Serialize;
@@ -55,15 +55,14 @@ fn create_headers() -> HeaderMap {
     let mut headers = HeaderMap::new();
     headers.insert(ACCEPT, "*/*".parse().unwrap());
     headers.insert(CONTENT_TYPE, "application/json".parse().unwrap());
-    headers.insert(ORIGIN, "https://www.digitec.ch".parse().unwrap());
+    // Apollo Server CSRF prevention allows either a non-simple content-type
+    // or specific Apollo headers. We keep application/json and add the
+    // operation name header to be explicit.
     headers.insert(
-        REFERER,
-        "https://www.digitec.ch/en/daily-deal".parse().unwrap(),
+        "x-apollo-operation-name",
+        "GET_SOCIAL_SHOPPINGS".parse().unwrap(),
     );
-    headers.insert("sec-fetch-mode", "cors".parse().unwrap());
-    // additional headers, not really needed
-    headers.insert(ACCEPT_ENCODING, "gzip, deflate, br".parse().unwrap());
-    headers.insert(ACCEPT_LANGUAGE, "en-US,en;q=0.9".parse().unwrap());
+    headers.insert("apollo-require-preflight", "true".parse().unwrap());
     headers
 }
 
@@ -98,7 +97,16 @@ pub async fn fetch_feed_items() -> Result<Vec<ApiFeedItem>, Error> {
         .send()
         .await?;
 
-    let response = response.error_for_status()?;
+    if let Err(e) = response.error_for_status_ref() {
+        let status = response.status();
+        let raw_body = response.text().await.unwrap_or_default();
+        warn!(
+            "HTTP error from Digitec GraphQL: status={} body={}",
+            status, raw_body
+        );
+        return Err(e);
+    }
+
     let raw_body = response.text().await?;
 
     trace!("Raw Response Body: {:?}", raw_body);

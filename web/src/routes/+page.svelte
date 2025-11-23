@@ -29,12 +29,6 @@
 	onMount(() => {
 		loadFeed($currentPage);
 	});
-
-	function goToPage(page: number) {
-		if (page >= 1 && page <= ($feedData?.totalPages ?? 1)) {
-			loadFeed(page);
-		}
-	}
 </script>
 
 <div class="container mx-auto p-4">
@@ -60,12 +54,6 @@
 			</table>
 		</div>
 
-		<!-- Pagination -->
-		<div class="join mt-4 flex justify-center">
-			<button class="join-item btn btn-sm" disabled={$currentPage <= 1} on:click={() => goToPage($currentPage - 1)}>«</button>
-			<button class="join-item btn btn-sm btn-active">Page {$currentPage} / {$feedData.totalPages}</button>
-			<button class="join-item btn btn-sm" disabled={$currentPage >= $feedData.totalPages} on:click={() => goToPage($currentPage + 1)}>»</button>
-		</div>
 
 	{:else}
 		<p class="text-center p-10">No feed items found.</p>
